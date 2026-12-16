@@ -74,6 +74,19 @@ $out = fopen('php://stdout', 'w');
 if ($out) { fwrite($out, 'CAPTURE_REQ ' . rtrim($line) . "\n"); if ($signed) { fwrite($out, 'CAPTURE_SIGNED ' . rtrim($line) . "\n"); } fclose($out); }
 
 header('X-Robots-Tag: noindex');
+// CORS: lets the GitHub Pages mirror (and any page) call this service with fetch and read the reply.
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+header('Access-Control-Allow-Headers: *');
+header('Access-Control-Max-Age: 600');
+if ($method === 'OPTIONS') { http_response_code(204); exit; }
+// Beacon image for the static mirror: logs the request (above) and returns a 1x1 transparent PNG.
+if ($path === '/logo.png' || $path === '/pixel.gif') {
+    header('Content-Type: image/png');
+    header('Cache-Control: no-store, max-age=0');
+    echo base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+    exit;
+}
 if ($path === '/api/book' && $method === 'POST') {
     header('Content-Type: application/json');
     echo json_encode(['ok' => true, 'message' => 'Test booking received. Nothing was booked.']);
